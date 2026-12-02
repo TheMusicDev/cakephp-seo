@@ -53,6 +53,6 @@ Configure::write('debug', true);
 Configure::write('Security.salt', 'seo-tests-only-salt-00000000000000000000000000000000000');
 
 Cache::setConfig([
-    '_cake_core_' => ['engine' => 'Array', 'prefix' => 'seo_cake_core_'],
+    '_cake_translations_' => ['engine' => 'Array', 'prefix' => 'seo_cake_translations_'],
     '_cake_model_' => ['engine' => 'Array', 'prefix' => 'seo_cake_model_'],
 ]);
