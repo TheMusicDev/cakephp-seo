@@ -5,6 +5,7 @@ namespace TheMusicDev\Seo\Test\TestCase\Schema;
 
 use Cake\I18n\DateTime;
 use Cake\TestSuite\TestCase;
+use stdClass;
 use TheMusicDev\Seo\Schema\Schema;
 
 /**
@@ -184,5 +185,79 @@ final class SchemaTest extends TestCase
         $this->assertFalse($node['directApply']);
         $this->assertArrayNotHasKey('workHours', $node);
         $this->assertArrayNotHasKey('hiringOrganization', $node);
+    }
+
+    /**
+     * A stand-in for a builder object (like spatie/schema-org's) that only has `toArray()`.
+     *
+     * @param mixed $array What `toArray()` returns.
+     */
+    private function fake(mixed $array): object
+    {
+        return new class ($array) {
+            public function __construct(private mixed $array)
+            {
+            }
+
+            public function toArray(): mixed
+            {
+                return $this->array;
+            }
+        };
+    }
+
+    public function testNodesTurnsAnObjectWithToArrayIntoItsArrayAndDropsTheRootContext(): void
+    {
+        $node = $this->fake([
+            '@context' => 'https://schema.org',
+            '@type' => 'Article',
+            'author' => ['@type' => 'Person', 'name' => 'Jane'],
+        ]);
+
+        $this->assertSame(
+            [['@type' => 'Article', 'author' => ['@type' => 'Person', 'name' => 'Jane']]],
+            Schema::nodes([$node]),
+        );
+    }
+
+    public function testNodesLeavesPlainArraysAloneExceptForTheirRootContext(): void
+    {
+        $plain = ['@type' => 'Organization', 'name' => 'Acme', 'address' => ['@type' => 'PostalAddress']];
+
+        $this->assertSame([$plain], Schema::nodes([$plain]));
+        $this->assertSame([$plain], Schema::nodes([['@context' => 'https://schema.org'] + $plain]));
+    }
+
+    public function testNodesOnlyDropsTheRootContextNotANestedOne(): void
+    {
+        $nested = ['@type' => 'Thing', 'about' => ['@context' => 'https://schema.org', '@type' => 'Place']];
+
+        $this->assertSame([$nested], Schema::nodes([$nested]));
+    }
+
+    public function testNodesMixesArraysAndObjectsInOrderAndRenumbersTheKeys(): void
+    {
+        $result = Schema::nodes([
+            'a' => ['@type' => 'Organization'],
+            7 => $this->fake(['@type' => 'Person']),
+        ]);
+
+        $this->assertSame([['@type' => 'Organization'], ['@type' => 'Person']], $result);
+    }
+
+    public function testNodesSkipsWhatIsNotANode(): void
+    {
+        $result = Schema::nodes([
+            'text',
+            42,
+            null,
+            [],
+            new stdClass(),
+            $this->fake('not an array'),
+            $this->fake(['@context' => 'https://schema.org']),
+            ['@type' => 'Thing'],
+        ]);
+
+        $this->assertSame([['@type' => 'Thing']], $result);
     }
 }

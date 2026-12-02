@@ -12,6 +12,9 @@ use DateTimeInterface;
  * an error. Hosts are free to return any other schema.org type as a plain array;
  * these only save the boilerplate (design doc A13).
  *
+ * Anywhere the plugin takes JSON-LD nodes it also takes objects with a `toArray()` method, such as
+ * `spatie/schema-org` types; see {@see Schema::nodes()}.
+ *
  * `url` and `item` values may be paths (`/careers/x`): the SeoHelper makes them
  * absolute at render time, like the canonical.
  */
@@ -32,6 +35,41 @@ final class Schema
      * @var list<string>
      */
     public const SALARY_UNITS = ['HOUR', 'DAY', 'WEEK', 'MONTH', 'YEAR'];
+
+    /**
+     * Normalize JSON-LD nodes to plain arrays, the one place plain arrays and `toArray()` objects meet.
+     *
+     * A node is a plain array, or any object with a `toArray()` method (duck-typed, so `spatie/schema-org`
+     * types work without this plugin depending on them). Each result drops its root `@context`: the page's
+     * single `@graph` wrapper already supplies it, and a nested context would only repeat it. Anything that is
+     * not a node (a scalar, an object without `toArray()`, a `toArray()` that does not return an array) and any
+     * node left empty is skipped, as the head helper always did. Keys are renumbered.
+     *
+     * Never use an object's own JSON string output (Spatie's `toScript()`) here: this plugin encodes the graph
+     * itself, with the JSON_HEX_* flags that keep `</script>` out of values.
+     *
+     * @param array<array-key, mixed> $nodes Arrays and/or objects with `toArray()`.
+     * @return list<array<string, mixed>>
+     */
+    public static function nodes(array $nodes): array
+    {
+        $result = [];
+        foreach ($nodes as $node) {
+            if (is_object($node) && method_exists($node, 'toArray')) {
+                $node = $node->toArray();
+            }
+            if (!is_array($node)) {
+                continue;
+            }
+            unset($node['@context']);
+            if ($node !== []) {
+                /** @var array<string, mixed> $node */
+                $result[] = $node;
+            }
+        }
+
+        return $result;
+    }
 
     /**
      * An Organization node.
