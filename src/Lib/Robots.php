@@ -8,8 +8,9 @@ namespace TheMusicDev\Seo\Lib;
  *
  * - **Only listed hosts may be crawled.** When `allowHosts` is set and the request
  *   host is not in it (staging, a preview, localhost), the answer is a blanket
- *   `Disallow: /` (with a comment saying why) and no sitemap line. When `allowHosts` is empty there is no
- *   restriction — set it on every real deployment.
+ *   `Disallow: /` (with a comment saying why) and no sitemap line. When `allowHosts` is empty (`[]`) there is no
+ *   restriction — set it on every real deployment. To say "no host may be crawled" (a staging or preview
+ *   environment), pass `false`, never a computed `[]`.
  * - **Rules are groups** (`userAgent`, `allow`, `disallow`). A crawler obeys only
  *   its single most specific group, so a path to block must be listed in every
  *   group that crawler could match.
@@ -35,6 +36,11 @@ final class Robots
      */
     public static function render(array $config, string $host, ?string $sitemapUrl): string
     {
+        // `false` is the explicit "no host may be crawled": `[]` means unrestricted, so a computed empty list opens the site.
+        if (($config['allowHosts'] ?? []) === false) {
+            return self::DISALLOW_ALL;
+        }
+
         $allowHosts = array_map('strtolower', array_map('strval', (array)($config['allowHosts'] ?? [])));
         if ($allowHosts !== [] && !in_array(strtolower($host), $allowHosts, true)) {
             return self::DISALLOW_ALL;

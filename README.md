@@ -175,6 +175,8 @@ server would serve it first and shadow the route.
 
 **Set `allowHosts` on every real deployment.** A request for any other host (staging, a preview,
 `localhost`) is told `Disallow: /` and gets no sitemap line; an empty list means no restriction.
+To say "no host may be crawled" (staging, a preview), set `'allowHosts' => false`: never a computed `[]`, which
+means the opposite and opens the site to crawlers.
 A crawler obeys only its single most specific group, so list a blocked path in every group it
 could match. The `Sitemap:` line is built from the sitemap route and the app's base URL
 (`APP_FULL_BASE_URL`). `Disallow` stops crawling but does not remove a page from search results
