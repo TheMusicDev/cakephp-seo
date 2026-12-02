@@ -11,6 +11,7 @@ use InvalidArgumentException;
 use TheMusicDev\Seo\Model\Entity\SeoRedirect;
 use TheMusicDev\Seo\Model\Table\SeoPagesTable;
 use TheMusicDev\Seo\Model\Table\SeoRedirectsTable;
+use TheMusicDev\Seo\Schema\Schema;
 use TheMusicDev\Seo\Subject\PageData;
 use TheMusicDev\Seo\Subject\SubjectInterface;
 
@@ -300,7 +301,8 @@ final class PageIndexer
     private function store(string $subject, string $id, PageData $page): void
     {
         $composite = $this->composite($subject, $id);
-        $checksum = $this->checksum($page);
+        $schema = $page->schema === null ? null : Schema::nodes($page->schema);
+        $checksum = $this->checksum($page, $schema);
         $stored = $this->existing[$composite] ?? null;
 
         if (
@@ -325,7 +327,7 @@ final class PageIndexer
             'og_type' => $page->ogType,
             'og_image' => $page->ogImage,
             'lastmod' => $page->lastmod === null ? null : $this->wholeSeconds($page->lastmod),
-            'schema' => $page->schema,
+            'schema' => $schema,
             'checksum' => $checksum,
             'status' => SeoPagesTable::STATUS_LIVE,
         ], ['validate' => false]);
@@ -352,8 +354,11 @@ final class PageIndexer
 
     /**
      * Fingerprint of everything a page writes, so unchanged pages are skipped.
+     *
+     * @param list<array<string, mixed>>|null $schema The page's JSON-LD nodes as stored (normalized), so an object
+     *   and the array it becomes fingerprint alike.
      */
-    private function checksum(PageData $page): string
+    private function checksum(PageData $page, ?array $schema): string
     {
         return sha1((string)json_encode([
             $page->path,
@@ -361,7 +366,7 @@ final class PageIndexer
             $page->description,
             $page->robots,
             $page->lastmod === null ? null : $this->wholeSeconds($page->lastmod)->format('Y-m-d H:i:s'),
-            $page->schema,
+            $schema,
             $page->ogType,
             $page->ogImage,
             $this->cleanPaths($page->redirectsFrom),

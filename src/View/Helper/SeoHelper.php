@@ -10,6 +10,7 @@ use Cake\Routing\Router;
 use Cake\View\Helper;
 use InvalidArgumentException;
 use TheMusicDev\Seo\Model\Entity\SeoPage;
+use TheMusicDev\Seo\Schema\Schema;
 
 /**
  * Prints a page's SEO head tags: `<title>`, description, canonical, robots,
@@ -178,11 +179,8 @@ class SeoHelper extends Helper
     {
         $pageNodes = $page?->schema;
         $nodes = [];
-        foreach (array_merge($siteNodes, is_array($pageNodes) ? $pageNodes : []) as $node) {
-            if (is_array($node) && $node !== []) {
-                /** @var array<string, mixed> $node */
-                $nodes[] = $this->absolutizeUrls($node);
-            }
+        foreach (Schema::nodes(array_merge($siteNodes, is_array($pageNodes) ? $pageNodes : [])) as $node) {
+            $nodes[] = $this->absolutizeUrls($node);
         }
 
         return $nodes;

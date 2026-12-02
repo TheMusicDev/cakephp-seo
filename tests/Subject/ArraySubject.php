@@ -27,7 +27,7 @@ final class ArraySubject implements SubjectInterface
     /**
      * Applied to every page as its JSON-LD nodes.
      *
-     * @var list<array<string, mixed>>|null
+     * @var list<array<string, mixed>|object>|null
      */
     public static ?array $schema = null;
 
