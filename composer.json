@@ -2,7 +2,17 @@
     "name": "themusicdev/seo",
     "description": "CakePHP 5 plugin: page meta, structured data (JSON-LD), sitemap, robots.txt, and 301/410 redirects from one page index",
     "type": "cakephp-plugin",
-    "keywords": ["cakephp", "plugin", "seo", "sitemap", "robots.txt", "json-ld", "structured-data", "redirects", "canonical-url"],
+    "keywords": [
+        "cakephp",
+        "plugin",
+        "seo",
+        "sitemap",
+        "robots.txt",
+        "json-ld",
+        "structured-data",
+        "redirects",
+        "canonical-url"
+    ],
     "homepage": "https://github.com/TheMusicDev/cakephp-seo",
     "license": "MIT",
     "authors": [
