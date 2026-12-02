@@ -43,8 +43,10 @@ return [
         // Paths the redirects middleware never looks up (it queries the database).
         // List anything that is not a Seo page: the admin, a health probe, uploads.
         'redirects' => ['skip' => []],
-        // URLs per sitemap file (the protocol allows 50,000); a subject with
-        // more pages is split into numbered files.
-        'sitemap' => ['pageSize' => 10000],
+        // `pageSize`: URLs per sitemap file (the protocol allows 50,000); a subject with
+        // more pages is split into numbered files. `indexPath`: where the sitemap index is
+        // served and what robots.txt advertises; the default is the name Astro published,
+        // '/sitemap.xml' is the usual alternative. Only this one name is served.
+        'sitemap' => ['pageSize' => 10000, 'indexPath' => '/sitemap-index.xml'],
     ],
 ];

@@ -14,7 +14,7 @@ use TheMusicDev\Seo\Lib\Sitemap;
 class SitemapController extends Controller
 {
     /**
-     * `/sitemap-index.xml` and `/sitemap.xml`: the index of per-subject files.
+     * The index of per-subject files, at `Seo.sitemap.indexPath` (default `/sitemap-index.xml`).
      */
     public function index(): Response
     {

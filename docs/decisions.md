@@ -344,6 +344,14 @@ site has that many pages.
   `/sitemap_index.xml`. Each subject with live pages gets
   `/sitemap-{slug}.xml`. Routes ship with the plugin (`config/routes.php` +
   `$routesEnabled`, same as Files), so a host gets them by loading the plugin.
+- **The index name is configurable (issue #6):** `Seo.sitemap.indexPath`, default
+  `/sitemap-index.xml`, is the one name served and the one `robots.txt` advertises
+  (still no alias or second route). `config/routes.php` validates it and throws on a
+  malformed value (leading `/`, trailing `.xml`, only letters, digits, `-_./`). A
+  custom name shaped like `/sitemap-<slug>.xml` is **rejected** rather than
+  documented, since the index route would silently hide that subject; the default is
+  the only name with that shape. The routes read it with a default, because the
+  bootstrap merge is shallow and a host's own `Seo.sitemap` block drops the key.
 - **Child file names come from the subject key** — the last segment, dashed:
   `TheMusicDev/Recruiting.JobPostings` → `job-postings` (maintainer's
   choice over Astro's numbered `sitemap-0.xml`, which shifts when subjects are
