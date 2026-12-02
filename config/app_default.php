@@ -32,8 +32,8 @@ return [
             'schema' => [],
         ],
         // robots.txt. `allowHosts`: only these hosts (no port) may be crawled — any other
-        // host (staging, localhost) gets `Disallow: /`; empty means no restriction, so set it
-        // on every real deployment. `rules`: User-agent groups (`userAgent`, `allow`,
+        // host (staging, localhost) gets `Disallow: /`; `[]` means no restriction, so set it
+        // on every real deployment, and use `false` when no host may be crawled (staging). `rules`: User-agent groups (`userAgent`, `allow`,
         // `disallow`); a crawler obeys only its single most specific group, so repeat a
         // blocked path in every group it could match.
         'robots' => [

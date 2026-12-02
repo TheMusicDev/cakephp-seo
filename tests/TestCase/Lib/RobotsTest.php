@@ -79,6 +79,15 @@ final class RobotsTest extends TestCase
         $this->assertStringContainsString('Allow: /', Robots::render(['allowHosts' => []], 'anything.example', self::SITEMAP));
     }
 
+    public function testFalseMeansNoHostMayBeCrawled(): void
+    {
+        $text = Robots::render(['allowHosts' => false, 'rules' => [['userAgent' => '*', 'allow' => ['/']]]], 'acme.test', self::SITEMAP);
+
+        $this->assertStringContainsString("User-agent: *\nDisallow: /\n", $text);
+        $this->assertStringNotContainsString('Allow: /', $text);
+        $this->assertStringNotContainsString('Sitemap:', $text);
+    }
+
     public function testLineBreaksInConfigCannotInjectDirectives(): void
     {
         $text = Robots::render(['rules' => [
