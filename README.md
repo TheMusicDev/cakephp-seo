@@ -246,8 +246,29 @@ must all be the same string. (The host's `AstroUrlMigrationTest` pins that.)
 Served automatically once the plugin is loaded and `bin/cake seo rebuild` has
 run: `/sitemap-index.xml` lists one file per subject with
 live pages, e.g. `/sitemap-job-postings.xml`. A page that stops being public
-leaves the sitemap on the next rebuild. Point `robots.txt` at
-`/sitemap-index.xml`.
+leaves the sitemap on the next rebuild. `robots.txt` advertises the index
+automatically (see below).
+
+**The index URL is configurable.** It defaults to `/sitemap-index.xml` (the name
+Astro published, so existing submissions keep working). To serve the more
+guessable `/sitemap.xml` instead, set `Seo.sitemap.indexPath`:
+
+```php
+'Seo' => ['sitemap' => ['indexPath' => '/sitemap.xml']],   // host config/app.php, optional
+```
+
+- Only the one configured name is served; there is no alias. The `Sitemap:` line
+  in `robots.txt` follows it.
+- **Switching names loses the old URL.** `/sitemap-index.xml` then answers 404
+  (it reads as a subject called `index`). If you submitted the old URL to Search
+  Console or Bing, add your own 301 in the host's routes, e.g.
+  `$routes->redirect('/sitemap-index.xml', ['_name' => 'seo.sitemap'], ['status' => 301]);`
+- **Delete any static `webroot/sitemap.xml`** (or whatever name you chose): the web
+  server would serve it first and shadow the route, as with `robots.txt`.
+- The value must start with `/`, end with `.xml` and use only letters, digits,
+  `-`, `_`, `.` and `/`; anything else **throws** when the routes load. A name
+  shaped like a subject file, `/sitemap-<slug>.xml` (other than the default),
+  also throws, because the index route would shadow the subject with that slug.
 
 A subject with more than `Seo.sitemap.pageSize` pages (default 10,000; the
 protocol allows 50,000) is split: the first file keeps the plain name, the rest
