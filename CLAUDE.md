@@ -20,7 +20,7 @@ composer stan                                   # phpstan level 8 over src/ only
 composer check                                  # test + cs-check + stan
 ```
 
-CI runs PHP 8.2–8.5 plus a `--prefer-lowest` run on 8.2. The captainhook pre-commit hook runs phpcs, phpstan and phpunit. Commit messages must be Conventional Commits (`commit-msg` hook).
+CI runs PHP 8.2–8.5 plus a `--prefer-lowest` run on 8.2. The captainhook pre-commit hook runs phpcs, phpstan and phpunit, so commits fail unless `vendor/` is installed and the `dbtest` container is up. Commit messages must be Conventional Commits (`commit-msg` hook).
 
 ## Architecture
 
@@ -34,7 +34,7 @@ CI runs PHP 8.2–8.5 plus a `--prefer-lowest` run on 8.2. The captainhook pre-c
 - **Readers**:
   - `SeoHelper::head()` prints all head tags and one JSON-LD `@graph`. It finds the page row by request path. Value precedence is `seoOverride` view var → page row → `metaTitle`/`metaDescription` view vars → `Seo.site` defaults.
   - `Lib\Sitemap` plus `SitemapController` serve `/sitemap-index.xml` and one file per subject, split at `Seo.sitemap.pageSize`.
-  - `Lib\Robots` plus `RobotsController` serve `/robots.txt` from `Seo.robots`. `allowHosts` is the safety switch: any other host gets `Disallow: /`.
+  - `Lib\Robots` plus `RobotsController` serve `/robots.txt` from `Seo.robots`. `allowHosts` is the safety switch: when non-empty, any unlisted host gets `Disallow: /`. Empty (the default) restricts nothing, so a computed "no host may be crawled" as `[]` opens the site to crawlers (issue #5).
   - `Middleware\SeoRedirectsMiddleware` answers 301/410 for GET and HEAD from the DB. It must sit after the trailing-slash redirect and before routing. If the DB lookup fails, it logs and lets the request through.
 - `Schema\Schema` has the JSON-LD builders (`organization`, `website`, `breadcrumbs`, `jobPosting`). They omit empty parts rather than guess.
 - **Config**: `config/bootstrap.php` merges `config/app_default.php` *under* the host's `Seo` block with a shallow per-key `+`, so host values win. Routes come from `config/routes.php` (`SeoPlugin::$routesEnabled`). Migrations are in `config/Migrations/`.
