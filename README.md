@@ -231,6 +231,46 @@ part, never guess (pay needs a valid unit and a positive amount; an unknown `emp
 dropped). `url` / `item` values given as paths are made absolute at render. Output is encoded
 with the `JSON_HEX_*` flags so no value can close the script block.
 
+### Spatie schema-org
+
+For any other type (Article, Person, Product…) you can use [`spatie/schema-org`](https://github.com/spatie/schema-org)
+objects directly instead of writing arrays. Install it in the host:
+
+```bash
+composer require spatie/schema-org     # v5 on PHP 8.4+, v4 on PHP 8.2 / 8.3
+```
+
+Anywhere this plugin takes JSON-LD nodes (`PageData::$schema` and `Seo.site.schema`) a node may be a
+plain array **or any object with a `toArray()` method**, so you can mix both in one list. The plugin does
+not depend on Spatie; it only calls `toArray()`. It then drops the node's root `@context` (the one
+`@graph` already carries it; this applies to hand-written arrays too) and stores plain arrays, so
+`seo_pages.schema` is the same either way and an unchanged page stays unchanged on `seo rebuild`.
+
+```php
+use Spatie\SchemaOrg\Schema;
+
+// a subject's pageFor(): Article with its author inline
+return new PageData(path: $path, title: $post->title, ogType: 'article', schema: [
+    Schema::article()
+        ->headline($post->title)
+        ->datePublished($post->published)
+        ->dateModified($post->modified)
+        ->author(Schema::person()->name($post->author->name)->url('/authors/' . $post->author->slug)),
+]);
+
+// host config/app.php: on every page
+'Seo' => ['site' => ['schema' => [
+    Schema::organization()->name('Acme')->url('/')->sameAs(['https://github.com/acme']),
+]]]
+```
+
+Keep the author **inline** (as above), not an `@id` reference to another node: the `@graph` is rendered
+per page, so a referenced Person would not be on the page, and Google expects the author on the Article.
+`url` and `item` paths (`/authors/jane`) are made absolute at render, as for the builders.
+
+Never use Spatie's `toScript()` or `toJson()` here. This plugin encodes the graph itself, with the
+`JSON_HEX_*` flags; `toScript()` had a script-injection bug before 4.0.2 / 3.23.2.
+
 ## URL form
 
 The plugin stores and lists paths **exactly as your subjects return them** and never

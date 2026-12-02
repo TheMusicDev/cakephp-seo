@@ -455,3 +455,14 @@ site has that many pages.
   onto A's). Rare; fix by hand.
 - **Composite primary keys** throw a clear `LogicException` in
   `TableSubject::idOf()` (design A5).
+- **JSON-LD nodes may be `spatie/schema-org` objects** (issue #2, 2026-12-02, maintainer's decision: use Spatie instead of
+  growing hand-written builders; Article and Person for the next client site). `Schema::nodes()` is the one place that
+  normalizes: an array stays, an object with `toArray()` (duck-typed, no Spatie class in `src/`) becomes its array, the root
+  `@context` is dropped from both (the single `@graph` supplies it), and anything else is skipped, as the helper always did.
+  It runs on `PageData::$schema` before the store and the checksum (so `seo_pages.schema` holds plain arrays and a second
+  rebuild changes nothing) and on the `Seo.site.schema` nodes in `SeoHelper`. Spatie is a `require-dev` and a `suggest`,
+  never a `require`: v5 needs PHP 8.4+, v4 needs ^8.2, and the plugin supports 8.2+, so the constraint is
+  `^4.0.2 || ^5.0` and each CI PHP resolves its own major (4.0.0/4.0.1 are excluded: `toScript()` XSS fixed in 4.0.2).
+  v4.0.2 and v5.0.2 give identical `toArray()` output for Article + Person + dates + nested nodes. Not done on purpose: no
+  Article/Person builders; the four existing builders stay. The plugin never calls `toScript()`/`toJson()`: it has its own
+  encoder with the `JSON_HEX_*` flags.
